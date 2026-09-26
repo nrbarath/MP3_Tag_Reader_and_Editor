@@ -47,7 +47,7 @@ void edit(const char *filename, const char *option, const char *content);
 
 void display(MP3TagDetails *metaData);
 const char *getOption(const char *option);
-
+void freeFrames(MP3TagDetails *metaData);
 uint convertEndian(uint size);
 uint convertSyncSafe(uint size);
 uint convertToSyncSafe(uint size);

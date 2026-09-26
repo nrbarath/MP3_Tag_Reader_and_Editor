@@ -38,7 +38,7 @@ int main(int argc, char *argv[]) {
         printf("-A  or -artist        -->  edit artist frame\n");
         printf("-a  or -album         -->  edit album frame\n");
         printf("-y  or -year          -->  edit year frame\n");
-        printf("-c  or -content_type  -->  edit content_type frame\n");
+        printf("-c  or -contentType  -->  edit content_type frame\n");
         printf("-C  or -comment       -->  edit comment frame\n");
         printf("---------------------------------------------------------------------\n");
         return 0;
@@ -58,7 +58,7 @@ int main(int argc, char *argv[]) {
     }
 
     /* Find the file extension from the given filename and check if it is .mp3 file */
-    char *extension = strstr(argv[2], ".mp3");
+    char *extension = strrchr(argv[2], '.');
     if (extension == NULL || strcmp(extension, ".mp3") != 0) {
         printf("---------------------------------------------------------------------\n");
         printf("Error : Provided file is not a .mp3 file\n");

@@ -74,6 +74,7 @@ void edit(const char *filename, const char *option, const char *content) {
             break;
         }
         if (id[0] == 0) {     // Stop the loop if encountering padded zeros i.e. end of frames
+            fwrite(id, 1, 4, fp_new); // Write the read bytes into new file so as not to skip it
             break;
         }
         if (fread(&og_size, 4, 1, fp_og) != 1) {

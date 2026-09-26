@@ -34,6 +34,7 @@ void view (const char *filename) {
     /* Read the Header */
     // Read the Header ID
     if (fread(metaData.id3header.identifier, 3, 1, fp) != 1) {
+        printf("The header of ID3 tags is corrupted.\n");
         fclose(fp);
         return;
     }
@@ -45,16 +46,19 @@ void view (const char *filename) {
     }
     // Read the Tag major version number
     if (fread(&metaData.id3header.version_major, 1, 1, fp) != 1) {
+        printf("The header of ID3 tags is corrupted.\n");
         fclose(fp);
         return;
     }
     // Read the Tag minor version number
     if (fread(&metaData.id3header.version_minor, 1, 1, fp) != 1) {
+        printf("The header of ID3 tags is corrupted.\n");
         fclose(fp);
         return;
     }
     // Read the Tag flags
     if (fread(&metaData.id3header.flags, 1, 1, fp) != 1) {
+        printf("The header of ID3 tags is corrupted.\n");
         fclose(fp);
         return;
     }
@@ -122,6 +126,7 @@ void view (const char *filename) {
         char *frameContent = malloc(frame.size);
         if (frameContent == NULL) {
             printf("Memory allocation failed\n");
+            freeFrames(&metaData);
             fclose(fp);
             return;
         }
@@ -139,7 +144,6 @@ void view (const char *filename) {
                 metaData.artist.content = malloc(frame.size);
                 if (metaData.artist.content == NULL) {
                     printf("Error allocating memory for artist\n");
-                    fclose(fp);
                     memory_allocation_fail = 1;
                     break;
                 } 
@@ -149,7 +153,6 @@ void view (const char *filename) {
                 metaData.title.content = malloc(frame.size);
                 if (metaData.title.content == NULL) {
                     printf("Error allocating memory for title\n");
-                    fclose(fp);
                     memory_allocation_fail = 1;
                     break;
                 } 
@@ -159,7 +162,6 @@ void view (const char *filename) {
                 metaData.album.content = malloc(frame.size);
                 if (metaData.album.content == NULL) {
                     printf("Error allocating memory for album\n");
-                    fclose(fp);
                     memory_allocation_fail = 1;
                     break;
                 }
@@ -169,7 +171,6 @@ void view (const char *filename) {
                 metaData.year.content = malloc(frame.size);
                 if (metaData.year.content == NULL) {
                     printf("Error allocating memory for year\n");
-                    fclose(fp);
                     memory_allocation_fail = 1;
                     break;
                 }
@@ -179,7 +180,6 @@ void view (const char *filename) {
                 metaData.contentType.content = malloc(frame.size);
                 if (metaData.contentType.content == NULL) {
                     printf("Error allocating memory for contentType\n");
-                    fclose(fp);
                     memory_allocation_fail = 1;
                     break;
                 }
@@ -189,7 +189,6 @@ void view (const char *filename) {
                 metaData.comment.content = malloc(frame.size);
                 if (metaData.comment.content == NULL) {
                     printf("Error allocating memory for comment\n");
-                    fclose(fp);
                     memory_allocation_fail = 1;
                     break;
                 }
@@ -201,12 +200,7 @@ void view (const char *filename) {
 
         // If memory was not allocated properly free already allocated memory
         if (memory_allocation_fail) {
-            if (metaData.title.content) free(metaData.title.content);
-            if (metaData.artist.content) free(metaData.artist.content);
-            if (metaData.album.content) free(metaData.album.content);
-            if (metaData.year.content) free(metaData.year.content);
-            if (metaData.contentType.content) free(metaData.contentType.content);
-            if (metaData.comment.content) free(metaData.comment.content);
+            freeFrames(&metaData);
             fclose(fp);
             return;
         }
@@ -218,14 +212,8 @@ void view (const char *filename) {
     /* Print the MetaData */
     display(&metaData);
     
-
     /* Free the allocated memory */
-    free(metaData.title.content);
-    free(metaData.artist.content);
-    free(metaData.album.content);
-    free(metaData.year.content);
-    free(metaData.contentType.content);
-    free(metaData.comment.content);
+    freeFrames(&metaData);
 
     return;
 }
@@ -250,6 +238,15 @@ uint convertSyncSafe(uint size) {
     );
 }
 
+void freeFrames(MP3TagDetails *metaData) {
+    if (metaData->title.content) free(metaData->title.content);
+    if (metaData->artist.content) free(metaData->artist.content);
+    if (metaData->album.content) free(metaData->album.content);
+    if (metaData->year.content) free(metaData->year.content);
+    if (metaData->contentType.content) free(metaData->contentType.content);
+    if (metaData->comment.content) free(metaData->comment.content);
+}
+
 /* Function to print the MetaData */
 void display(MP3TagDetails *metaData) {
     printf("---------------------------------------------------------------------\n");
@@ -260,11 +257,11 @@ void display(MP3TagDetails *metaData) {
     printf("Header flag  : %d\n", metaData->id3header.flags);
     printf("Tag Size     : %u Bytes\n", metaData->id3header.size);
     printf("---------------------------------------------------------------------\n");
-    printf("Title Name   : %s\n", metaData->title.content ? metaData->title.content : "Not avaialable\n");
-    printf("Artist Name  : %s\n", metaData->artist.content ? metaData->artist.content : "Not avaialable\n");
-    printf("Year         : %s\n", metaData->year.content ? metaData->year.content : "Not avaialable\n");
-    printf("Album Name   : %s\n", metaData->album.content ? metaData->album.content : "Not avaialable\n");
-    printf("Content Type : %s\n", metaData->contentType.content ? metaData->contentType.content : "Not avaialable\n");
-    printf("Comment      : %s\n", metaData->comment.content ? metaData->comment.content : "Not avaialable\n");
+    printf("Title Name   : %s\n", metaData->title.content ? metaData->title.content : "Not avaialable");
+    printf("Artist Name  : %s\n", metaData->artist.content ? metaData->artist.content : "Not avaialable");
+    printf("Year         : %s\n", metaData->year.content ? metaData->year.content : "Not avaialable");
+    printf("Album Name   : %s\n", metaData->album.content ? metaData->album.content : "Not avaialable");
+    printf("Content Type : %s\n", metaData->contentType.content ? metaData->contentType.content : "Not avaialable");
+    printf("Comment      : %s\n", metaData->comment.content ? metaData->comment.content : "Not avaialable");
     printf("---------------------------------------------------------------------\n");
 }
