@@ -45,6 +45,7 @@ void edit(const char *filename, const char *option, const char *content) {
     
     // Convert the command-line option into the corresponding frame ID
     const char *tag = getOption(option);
+
     // Check whether the given option is supported
     if (tag == NULL) {
         printf("Given option for frame not supported\n");
@@ -84,7 +85,9 @@ void edit(const char *filename, const char *option, const char *content) {
 
         // Convert the frame size into a usable integer value
         frame_size = convertEndian(og_size);
-        printf("Frame: %.4s | Size: %u\n", id, frame_size); ////
+        /*
+        // printf("Frame: %.4s | Size: %u\n", id, frame_size);      // for testing and debugging
+        */
 
         /* Check if the current frame is the frame that needs editing */
         if (strcmp(id, tag) == 0) {
@@ -93,9 +96,11 @@ void edit(const char *filename, const char *option, const char *content) {
             // Calculate the new frame size including the encoding byte
             new_frame_size = strlen(content) + 1;
 
-            printf("Editing frame: %.4s\n", id);////
-            printf("Old frame size: %u\n", old_frame_size);////
-            printf("New frame size: %u\n", new_frame_size);////
+            /*
+            // printf("Editing frame: %.4s\n", id);             // for testing and debugging
+            // printf("Old frame size: %u\n", old_frame_size);  // for testing and debugging
+            // printf("New frame size: %u\n", new_frame_size);  // for testing and debugging
+            */
 
             // Convert the new frame size to big-endian format to store it in new file
             uint new_size = convertEndian(new_frame_size);
@@ -182,10 +187,16 @@ void edit(const char *filename, const char *option, const char *content) {
         // Convert the old_tag_size into corresponding usable integer value
         old_tag_size = convertEndian(old_tag_size);         // Big Endian to Little Endian
         old_tag_size = convertSyncSafe(old_tag_size);       // Convert the SyncSafe to usable integer
-        printf("Old tag size: %u\n", old_tag_size);////
+        /*
+        // printf("Old tag size: %u\n", old_tag_size);      // for testing and debugging
+        */
+
         // Calculate the new tag size after replacing the frame
         new_tag_size = old_tag_size - old_frame_size + new_frame_size;
-        printf("New tag size: %u\n", new_tag_size);////
+        /*
+        // printf("New tag size: %u\n", new_tag_size);      // for testing and debugging
+        */
+
         // Convert the new size back to ID3 SyncSafe format
         new_tag_size = convertToSyncSafe(new_tag_size);     // Convert Integer value to SyncSafe
         new_tag_size = convertEndian(new_tag_size);         // Little Endian to Big Endian

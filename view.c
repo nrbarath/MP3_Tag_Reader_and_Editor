@@ -58,7 +58,7 @@ void view (const char *filename) {
         fclose(fp);
         return;
     }
-    // Read the Tag size excluding the header
+    // Read the Tag size, which contains the size of the tag excluding the header
     uint tagSize;
     if (fread(&tagSize, 4, 1, fp) != 1 || tagSize <= 0) {
         fclose(fp);
@@ -133,14 +133,15 @@ void view (const char *filename) {
 
         /* Copy the content string into the matching structure variable */
         // Allocate memory dynamically according to frame size
+        int memory_allocation_fail = 0;     // To mark the failure of memory allocation for individual frames
         switch(frameType) {
             case 0 :
                 metaData.artist.content = malloc(frame.size);
                 if (metaData.artist.content == NULL) {
                     printf("Error allocating memory for artist\n");
                     fclose(fp);
-                    free(frameContent); // free memory
-                    return;
+                    memory_allocation_fail = 1;
+                    break;
                 } 
                 strcpy(metaData.artist.content, frameContent);
                 break;
@@ -149,8 +150,8 @@ void view (const char *filename) {
                 if (metaData.title.content == NULL) {
                     printf("Error allocating memory for title\n");
                     fclose(fp);
-                    free(frameContent); // free memory
-                    return;
+                    memory_allocation_fail = 1;
+                    break;
                 } 
                 strcpy(metaData.title.content, frameContent);
                 break;
@@ -159,8 +160,8 @@ void view (const char *filename) {
                 if (metaData.album.content == NULL) {
                     printf("Error allocating memory for album\n");
                     fclose(fp);
-                    free(frameContent); // free memory
-                    return;
+                    memory_allocation_fail = 1;
+                    break;
                 }
                 strcpy(metaData.album.content, frameContent);
                 break;
@@ -169,8 +170,8 @@ void view (const char *filename) {
                 if (metaData.year.content == NULL) {
                     printf("Error allocating memory for year\n");
                     fclose(fp);
-                    free(frameContent); // free memory
-                    return;
+                    memory_allocation_fail = 1;
+                    break;
                 }
                 strcpy(metaData.year.content, frameContent);
                 break;
@@ -179,8 +180,8 @@ void view (const char *filename) {
                 if (metaData.contentType.content == NULL) {
                     printf("Error allocating memory for contentType\n");
                     fclose(fp);
-                    free(frameContent); // free memory
-                    return;
+                    memory_allocation_fail = 1;
+                    break;
                 }
                 strcpy(metaData.contentType.content, frameContent);
                 break;
@@ -189,14 +190,26 @@ void view (const char *filename) {
                 if (metaData.comment.content == NULL) {
                     printf("Error allocating memory for comment\n");
                     fclose(fp);
-                    free(frameContent); // free memory
-                    return;
+                    memory_allocation_fail = 1;
+                    break;
                 }
                 strcpy(metaData.comment.content, frameContent);
                 break;
         }
         // Free the buffer memory allocated;
         free(frameContent);
+
+        // If memory was not allocated properly free already allocated memory
+        if (memory_allocation_fail) {
+            if (metaData.title.content) free(metaData.title.content);
+            if (metaData.artist.content) free(metaData.artist.content);
+            if (metaData.album.content) free(metaData.album.content);
+            if (metaData.year.content) free(metaData.year.content);
+            if (metaData.contentType.content) free(metaData.contentType.content);
+            if (metaData.comment.content) free(metaData.comment.content);
+            fclose(fp);
+            return;
+        }
     }
 
     /* Close file stream */
@@ -207,12 +220,14 @@ void view (const char *filename) {
     
 
     /* Free the allocated memory */
-    free(metaData.artist.content);
     free(metaData.title.content);
+    free(metaData.artist.content);
     free(metaData.album.content);
     free(metaData.year.content);
     free(metaData.contentType.content);
     free(metaData.comment.content);
+
+    return;
 }
 
 /* Swaps 32-bit integer byte ordering between Endian formats */
