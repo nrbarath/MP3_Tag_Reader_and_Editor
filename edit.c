@@ -16,7 +16,22 @@ void edit(const char *filename, const char *option, const char *content) {
     if (fp_og == NULL || fp_new == NULL) {
         perror("Error : File not opened");
         if (fp_og) fclose(fp_og);
-        if (fp_new) fclose(fp_new);
+        if (fp_new)  {
+            fclose(fp_new);
+            remove("temp.mp3");
+        }
+        return;
+    }
+        
+    // Convert the command-line option into the corresponding frame ID
+    const char *frame_id = getOption(option);
+
+    // Check whether the given option is supported
+    if (frame_id == NULL) {
+        printf("Given option for frame not supported\n");
+        fclose(fp_og);
+        fclose(fp_new);
+        remove("temp.mp3");
         return;
     }
     
@@ -42,27 +57,36 @@ void edit(const char *filename, const char *option, const char *content) {
 
     // Copy the original ID3 header into the new file 
     fwrite(header_buffer, 1, 10, fp_new);
-    
-    // Convert the command-line option into the corresponding frame ID
-    const char *tag = getOption(option);
+            
 
-    // Check whether the given option is supported
-    if (tag == NULL) {
-        printf("Given option for frame not supported\n");
+    // Variable to store the old tag size
+    uint old_tag_size;
+    // Move to the tag size field in the original header and read it 
+    fseek(fp_og, 6, SEEK_SET);
+    if (fread(&old_tag_size, 4, 1, fp_og) != 1) {
         fclose(fp_og);
         fclose(fp_new);
         remove("temp.mp3");
         return;
     }
+    // Convert the old_tag_size into corresponding usable integer value
+    old_tag_size = convertEndian(old_tag_size);         // Big Endian to Little Endian
+    old_tag_size = convertSyncSafe(old_tag_size);       // Convert the SyncSafe to usable integer
+    /*
+    // printf("Old tag size: %u\n", old_tag_size);      // for testing and debugging
+    */
+    // Keep track of end of tag MetaData and current offset
+    uint tag_end_offset = old_tag_size + 10;
+    uint current_offset = 10;
 
     // Create a flag for edit status
     int tag_edited = 0;
     // Store the size of the original and new frame
-    uint old_frame_size;
-    uint new_frame_size;
+    uint old_frame_size = 0;
+    uint new_frame_size = 0;
 
     /* Read and process the frames one by one */
-    while (1) {
+    while (current_offset < tag_end_offset) {
         // Buffer for frame ID, flags and original frame size
         char id[5] = {0};
         uchar flags[2] = {0};
@@ -91,7 +115,7 @@ void edit(const char *filename, const char *option, const char *content) {
         */
 
         /* Check if the current frame is the frame that needs editing */
-        if (strcmp(id, tag) == 0) {
+        if (strcmp(id, frame_id) == 0) {
             // Assign frame_size to old_frame_size
             old_frame_size = frame_size;
             // Calculate the new frame size including the encoding byte
@@ -134,6 +158,7 @@ void edit(const char *filename, const char *option, const char *content) {
 
             // If the frame has no content, continue to the next frame
             if (frame_size == 0) {
+                current_offset = current_offset + 10 + frame_size;  // Update current_offset
                 continue;
             }
             // Allocate memory to store the frame content in buffer
@@ -159,6 +184,8 @@ void edit(const char *filename, const char *option, const char *content) {
             // Release the memory used for the frame
             free(buffer);
         }
+        // Update current_offset
+        current_offset = current_offset + 10 + frame_size;
     }
     
     /* Use Buffer to copy the remaining MP3 audio data */
@@ -173,24 +200,8 @@ void edit(const char *filename, const char *option, const char *content) {
 
     /* Update the ID3 tag size only if a frame was edited */
     if (tag_edited) {
-        // Variables to store the old and new tag sizes
-        uint old_tag_size;
+        // Variable to store the new tag size
         uint new_tag_size;
-
-        // Move to the tag size field in the original header and read it 
-        fseek(fp_og, 6, SEEK_SET);
-        if (fread(&old_tag_size, 4, 1, fp_og) != 1) {
-            fclose(fp_og);
-            fclose(fp_new);
-            remove("temp.mp3");
-            return;
-        }
-        // Convert the old_tag_size into corresponding usable integer value
-        old_tag_size = convertEndian(old_tag_size);         // Big Endian to Little Endian
-        old_tag_size = convertSyncSafe(old_tag_size);       // Convert the SyncSafe to usable integer
-        /*
-        // printf("Old tag size: %u\n", old_tag_size);      // for testing and debugging
-        */
 
         // Calculate the new tag size after replacing the frame
         new_tag_size = old_tag_size - old_frame_size + new_frame_size;
@@ -220,6 +231,7 @@ void edit(const char *filename, const char *option, const char *content) {
         rename("temp.mp3", filename);
     }
     else {
+        printf("Invalid Argument.\n");
         printf("MP3 not tag edited.\n");
         remove("temp.mp3");
     }

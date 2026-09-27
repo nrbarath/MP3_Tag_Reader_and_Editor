@@ -63,18 +63,22 @@ void view (const char *filename) {
         return;
     }
     // Read the Tag size, which contains the size of the tag excluding the header
-    uint tagSize;
-    if (fread(&tagSize, 4, 1, fp) != 1 || tagSize <= 0) {
+    uint tag_size;
+    if (fread(&tag_size, 4, 1, fp) != 1 || tag_size <= 0) {
         fclose(fp);
         return;
     }
-    // Convert the tagSize into corresponding usable integer value
-    tagSize = convertEndian(tagSize);
-    tagSize = convertSyncSafe(tagSize);
-    metaData.id3header.size = tagSize;
+    // Convert the tag_size into corresponding usable integer value
+    tag_size = convertEndian(tag_size);
+    tag_size = convertSyncSafe(tag_size);
+    metaData.id3header.size = tag_size;
+
+    // Keep track of end of tag MetaData and current offset
+    uint tag_end_offset = tag_size + 10;
+    uint current_offset = 10;
 
     /* Loop to find and process target metadata frames */
-    while (1) {
+    while (current_offset < tag_end_offset) {
         Frame frame = {0};
 
         // Read the 4-byte frame identifier
@@ -111,11 +115,13 @@ void view (const char *filename) {
         /* If frame is unsupported, skip its content and keep looking */
         if (frameType < 0) {
             fseek(fp, frame.size, SEEK_CUR);
+            current_offset = current_offset + 10 + frame.size;  // Update current_offset
             continue;
         }
         /* If frameSize is less than or equal to 1 skip the frame */
         if (frame.size <= 1) {
             fseek(fp, frame.size, SEEK_CUR);
+            current_offset = current_offset + 10 + frame.size;  // Update current_offset
             continue;
         }
 
@@ -204,6 +210,9 @@ void view (const char *filename) {
             fclose(fp);
             return;
         }
+
+        // Update current_offset
+        current_offset = current_offset + 10 + frame.size;
     }
 
     /* Close file stream */
