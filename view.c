@@ -65,6 +65,7 @@ void view (const char *filename) {
     // Read the Tag size, which contains the size of the tag excluding the header
     uint tag_size;
     if (fread(&tag_size, 4, 1, fp) != 1 || tag_size <= 0) {
+        printf("The header of ID3 tags is corrupted.\n");
         fclose(fp);
         return;
     }
@@ -266,11 +267,11 @@ void display(MP3TagDetails *metaData) {
     printf("Header flag  : %d\n", metaData->id3header.flags);
     printf("Tag Size     : %u Bytes\n", metaData->id3header.size);
     printf("---------------------------------------------------------------------\n");
-    printf("Title Name   : %s\n", metaData->title.content ? metaData->title.content : "Not avaialable");
-    printf("Artist Name  : %s\n", metaData->artist.content ? metaData->artist.content : "Not avaialable");
-    printf("Year         : %s\n", metaData->year.content ? metaData->year.content : "Not avaialable");
-    printf("Album Name   : %s\n", metaData->album.content ? metaData->album.content : "Not avaialable");
-    printf("Content Type : %s\n", metaData->contentType.content ? metaData->contentType.content : "Not avaialable");
-    printf("Comment      : %s\n", metaData->comment.content ? metaData->comment.content : "Not avaialable");
+    printf("Title Name   : %s\n", metaData->title.content ? metaData->title.content : "Not available");
+    printf("Artist Name  : %s\n", metaData->artist.content ? metaData->artist.content : "Not available");
+    printf("Year         : %s\n", metaData->year.content ? metaData->year.content : "Not available");
+    printf("Album Name   : %s\n", metaData->album.content ? metaData->album.content : "Not available");
+    printf("Content Type : %s\n", metaData->contentType.content ? metaData->contentType.content : "Not available");
+    printf("Comment      : %s\n", metaData->comment.content ? metaData->comment.content : "Not available");
     printf("---------------------------------------------------------------------\n");
 }

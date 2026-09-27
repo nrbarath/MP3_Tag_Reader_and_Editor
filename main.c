@@ -38,7 +38,7 @@ int main(int argc, char *argv[]) {
         printf("-A  or -artist        -->  edit artist frame\n");
         printf("-a  or -album         -->  edit album frame\n");
         printf("-y  or -year          -->  edit year frame\n");
-        printf("-c  or -contentType  -->  edit content_type frame\n");
+        printf("-c  or -contentType   -->  edit contentType frame\n");
         printf("-C  or -comment       -->  edit comment frame\n");
         printf("---------------------------------------------------------------------\n");
         return 0;
@@ -86,8 +86,30 @@ int main(int argc, char *argv[]) {
             printf("---------------------------------------------------------------------\n");
             return 1;
         }
-        // Call the edit function with filename, flag and new content
+
+        /* Combine all remaining arguments after option flag into one multiword argument */
+        // Find the total length of content
+        int content_length = 0;
+        for (int i = 4; i < argc; i++) {
+            content_length = content_length + strlen(argv[i]) + 1; // + 1 per word for joining spaces or final '\0' 
+        }
+        // Dynamically allocate memory for storing new content
+        char *content = malloc(content_length);
+        if (content == NULL) {
+            printf("Memory allocation failed for multi-word argument\n");
+            return 1;
+        }
+        content[0] = '\0';
+        for (int i = 4; i < argc; i++) {
+            strcat(content, argv[i]);
+            if (i < argc - 1) {
+                strcat(content, " ");
+            }
+        }
+
+        // Call the edit function with filename, option flag and new content
         edit(argv[2], argv[3], argv[4]);
+        free(content);
         return 0;
     }
     else {
