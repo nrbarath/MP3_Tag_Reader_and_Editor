@@ -1,7 +1,7 @@
 #ifndef HEADER_H
 #define HEADER_H
 
-
+#define VALUE_SEPARATOR '/'
 #define FRAME_COUNT 6           // Number of supported ID3 frames
 // #define MAX_TAG_SIZE 100        // Maximum size for tag values 
 
@@ -34,7 +34,7 @@ typedef struct {
     Frame album;                // TALB
     Frame year;                 // TYER
     Frame contentType;          // TCON
-    Frame comment;              // TCOM
+    Frame comment;              // COMM
 } MP3TagDetails;
 
 
@@ -42,6 +42,7 @@ typedef struct {
 extern const char *supportedFrames[FRAME_COUNT];
 
 
+void help(void);
 void view (const char *filename);
 void edit(const char *filename, const char *option, const char *content);
 

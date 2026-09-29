@@ -17,30 +17,7 @@ int main(int argc, char *argv[]) {
 
     /* Display help manual when -h or -help is given */
     if (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "-help") == 0) {
-        printf("---------------------------------------------------------------------\n");
-        printf("---------------------------- HELP MANUAL ----------------------------\n");
-        printf("---------------------------------------------------------------------\n");
-        printf("mp3tag -h  or  mp3tag -help  -->  Help manual\n");
-        printf("mp3tag <mode> <filename> ...\n");
-        printf("---------------------------------------------------------------------\n");
-        /* Display reader commands */
-        printf("--------------------------- MP3tag Reader ---------------------------\n");
-        printf("mp3tag -v <filename>     -->  View MP3tag\n");
-        printf("mp3tag -view <filename>  -->  View MP3tag\n");
-        printf("---------------------------------------------------------------------\n");
-        /* Display editor commands */
-        printf("--------------------------- MP3tag Editor ---------------------------\n");
-        printf("mp3tag -e <filename> <flag> <new_content>     -->  Edit MP3tag\n");
-        printf("mp3tag -edit <filename> <flag> <new_content>  -->  Edit MP3tag\n");
-        // Display available editing flags
-        printf("edit flags : \n");
-        printf("-t  or -title         -->  edit title frame\n");
-        printf("-A  or -artist        -->  edit artist frame\n");
-        printf("-a  or -album         -->  edit album frame\n");
-        printf("-y  or -year          -->  edit year frame\n");
-        printf("-c  or -contentType   -->  edit contentType frame\n");
-        printf("-C  or -comment       -->  edit comment frame\n");
-        printf("---------------------------------------------------------------------\n");
+        help();
         return 0;
     }
 
@@ -108,8 +85,8 @@ int main(int argc, char *argv[]) {
         }
 
         // Call the edit function with filename, option flag and new content
-        edit(argv[2], argv[3], argv[4]);
-        free(content);
+        edit(argv[2], argv[3], content);
+        free(content);  // Free Memory
         return 0;
     }
     else {
@@ -124,4 +101,33 @@ int main(int argc, char *argv[]) {
     }
 
     return 0;
+}
+
+void help(void) {
+    // Display Instructions
+    printf("---------------------------------------------------------------------\n");
+    printf("---------------------------- HELP MANUAL ----------------------------\n");
+    printf("---------------------------------------------------------------------\n");
+    printf("mp3tag -h  or  mp3tag -help  -->  Help manual\n");
+    printf("mp3tag <mode> <filename> ...\n");
+    printf("---------------------------------------------------------------------\n");
+    /* Display reader commands */
+    printf("--------------------------- MP3tag Reader ---------------------------\n");
+    printf("mp3tag -v <filename>     -->  View MP3tag\n");
+    printf("mp3tag -view <filename>  -->  View MP3tag\n");
+    printf("---------------------------------------------------------------------\n");
+    /* Display editor commands */
+    printf("--------------------------- MP3tag Editor ---------------------------\n");
+    printf("mp3tag -e <filename> <flag> <new_content>     -->  Edit MP3tag\n");
+    printf("mp3tag -edit <filename> <flag> <new_content>  -->  Edit MP3tag\n");
+    // Display available editing flags
+    printf("edit flags : \n");
+    printf("-t  or -title         -->  edit title frame\n");
+    printf("-A  or -artist        -->  edit artist frame\n");
+    printf("-a  or -album         -->  edit album frame\n");
+    printf("-y  or -year          -->  edit year frame\n");
+    printf("-c  or -contentType   -->  edit contentType frame\n");
+    printf("-C  or -comment       -->  edit comment frame\n");
+    printf("---------------------------------------------------------------------\n");
+    return;
 }

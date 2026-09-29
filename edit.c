@@ -34,6 +34,9 @@ void edit(const char *filename, const char *option, const char *content) {
         remove("temp.mp3");
         return;
     }
+
+    // A COMM frame is language + description + NUL + text, so the separators in it must be NUL byte
+    int is_comment = (strcmp(frame_id, "COMM") == 0);
     
     // Create a buffer to store the 10-byte ID3 header
     char header_buffer[10];
@@ -139,8 +142,16 @@ void edit(const char *filename, const char *option, const char *content) {
             uchar encode = 0; 
             // Write the encoding byte
             fwrite(&encode, 1, 1, fp_new);
-            // Write the new text content
-            fwrite(content, 1, new_frame_size - 1, fp_new);
+            // Write the new text content. only in COMM frame every separator becomes a NUL byte
+            for(uint i = 0; i < new_frame_size - 1; i++) {
+                if (is_comment && content[i] == VALUE_SEPARATOR) {
+                    fputc('\0', fp_new);
+                }
+                else {
+                    fputc(content[i], fp_new);
+                }
+            }
+            
             
             // Skip the old frame content in the original file
             if (frame_size > 0) {

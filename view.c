@@ -78,6 +78,16 @@ void view (const char *filename) {
     uint tag_end_offset = tag_size + 10;
     uint current_offset = 10;
 
+    // Pointers to each frame, in the same order as supportedFrames
+    Frame *ptrFrames[FRAME_COUNT] = {
+        &metaData.artist, 
+        &metaData.title, 
+        &metaData.album, 
+        &metaData.year, 
+        &metaData.contentType, 
+        &metaData.comment
+    };
+
     /* Loop to find and process target metadata frames */
     while (current_offset < tag_end_offset) {
         Frame frame = {0};
@@ -130,87 +140,40 @@ void view (const char *filename) {
         fseek(fp, 1, SEEK_CUR);
 
         /* Read tag text content and null-terminate string securely */
+        // Allocate memory dynamically according to frame size
         char *frameContent = malloc(frame.size);
         if (frameContent == NULL) {
-            printf("Memory allocation failed\n");
+            printf("Memory allocation failed for frame content\n");
             freeFrames(&metaData);
             fclose(fp);
             return;
         }
+        // Read the frame content excluding the encoding byte
         if (fread(frameContent, frame.size - 1, 1, fp) != 1) {
             free(frameContent); // free memory
             break;
         }
-        frameContent[frame.size - 1] = '\0';
+        // Add null terminator to make the content a valid string
+        // Terminated later after checking last character
+        // frameContent[frame.size - 1] = '\0';
 
-        /* Copy the content string into the matching structure variable */
-        // Allocate memory dynamically according to frame size
-        int memory_allocation_fail = 0;     // To mark the failure of memory allocation for individual frames
-        switch(frameType) {
-            case 0 :
-                metaData.artist.content = malloc(frame.size);
-                if (metaData.artist.content == NULL) {
-                    printf("Error allocating memory for artist\n");
-                    memory_allocation_fail = 1;
-                    break;
-                } 
-                strcpy(metaData.artist.content, frameContent);
-                break;
-            case 1 :
-                metaData.title.content = malloc(frame.size);
-                if (metaData.title.content == NULL) {
-                    printf("Error allocating memory for title\n");
-                    memory_allocation_fail = 1;
-                    break;
-                } 
-                strcpy(metaData.title.content, frameContent);
-                break;
-            case 2 :
-                metaData.album.content = malloc(frame.size);
-                if (metaData.album.content == NULL) {
-                    printf("Error allocating memory for album\n");
-                    memory_allocation_fail = 1;
-                    break;
-                }
-                strcpy(metaData.album.content, frameContent);
-                break;
-            case 3 :
-                metaData.year.content = malloc(frame.size);
-                if (metaData.year.content == NULL) {
-                    printf("Error allocating memory for year\n");
-                    memory_allocation_fail = 1;
-                    break;
-                }
-                strcpy(metaData.year.content, frameContent);
-                break;
-            case 4 :
-                metaData.contentType.content = malloc(frame.size);
-                if (metaData.contentType.content == NULL) {
-                    printf("Error allocating memory for contentType\n");
-                    memory_allocation_fail = 1;
-                    break;
-                }
-                strcpy(metaData.contentType.content, frameContent);
-                break;
-            case 5 :
-                metaData.comment.content = malloc(frame.size);
-                if (metaData.comment.content == NULL) {
-                    printf("Error allocating memory for comment\n");
-                    memory_allocation_fail = 1;
-                    break;
-                }
-                strcpy(metaData.comment.content, frameContent);
-                break;
+        // Remove extra null bytes from the end of the frame content
+        uint length = frame.size - 1;
+        while (length > 0 && frameContent[length - 1] == '\0') {
+            length--;
         }
-        // Free the buffer memory allocated;
-        free(frameContent);
+        // Replace embedded null bytes between multivalues with the value separator
+        for (uint i = 0; i < length; i++) {
+            if (frameContent[i] == '\0') {
+                frameContent[i] = VALUE_SEPARATOR;
+            }
+        }
+        // Add the final null terminator after processing the content
+        frameContent[length] = '\0';
 
-        // If memory was not allocated properly free already allocated memory
-        if (memory_allocation_fail) {
-            freeFrames(&metaData);
-            fclose(fp);
-            return;
-        }
+        // Hand the buffer over to the matching frame. From here on the corresponding frame owns it and freeFrames() releases it. 
+        free(ptrFrames[frameType]->content);
+        ptrFrames[frameType]->content = frameContent;
 
         // Update current_offset
         current_offset = current_offset + 10 + frame.size;
