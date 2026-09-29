@@ -143,7 +143,7 @@ void view (const char *filename) {
         // Allocate memory dynamically according to frame size
         char *frameContent = malloc(frame.size);
         if (frameContent == NULL) {
-            printf("Memory allocation failed for frame content\n");
+            fprintf(stderr, "Memory allocation failed for frame content\n");
             freeFrames(&metaData);
             fclose(fp);
             return;

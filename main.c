@@ -17,7 +17,7 @@ int main(int argc, char *argv[]) {
 
     /* Display help manual when -h or -help is given */
     if (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "-help") == 0) {
-        help();
+        help();     // Call function to display instructions
         return 0;
     }
 
@@ -73,7 +73,7 @@ int main(int argc, char *argv[]) {
         // Dynamically allocate memory for storing new content
         char *content = malloc(content_length);
         if (content == NULL) {
-            printf("Memory allocation failed for multi-word argument\n");
+            fprintf(stderr, "Memory allocation failed for multi-word argument\n");
             return 1;
         }
         content[0] = '\0';

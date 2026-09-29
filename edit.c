@@ -175,7 +175,7 @@ void edit(const char *filename, const char *option, const char *content) {
             // Allocate memory to store the frame content in buffer
             char *buffer = malloc(frame_size);
             if (buffer == NULL) {
-                printf("Memory allocation failed\n");
+                fprintf(stderr, "Memory allocation failed\n");
                 fclose(fp_og);
                 fclose(fp_new);
                 remove("temp.mp3");
