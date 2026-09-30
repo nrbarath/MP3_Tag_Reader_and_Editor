@@ -212,12 +212,31 @@ uint convertSyncSafe(uint size) {
 }
 
 void freeFrames(MP3TagDetails *metaData) {
-    if (metaData->title.content) free(metaData->title.content);
-    if (metaData->artist.content) free(metaData->artist.content);
-    if (metaData->album.content) free(metaData->album.content);
-    if (metaData->year.content) free(metaData->year.content);
-    if (metaData->contentType.content) free(metaData->contentType.content);
-    if (metaData->comment.content) free(metaData->comment.content);
+    // Free all allocated memory in frames
+    if (metaData->title.content) {
+        free(metaData->title.content);
+        metaData->title.content = NULL;
+    }
+    if (metaData->artist.content) {
+        free(metaData->artist.content);
+        metaData->title.content = NULL;
+    }
+    if (metaData->album.content) {
+        free(metaData->album.content);
+        metaData->title.content = NULL;
+    }
+    if (metaData->year.content) {
+        free(metaData->year.content);
+        metaData->title.content = NULL;
+    }
+    if (metaData->contentType.content) {
+        free(metaData->contentType.content);
+        metaData->title.content = NULL;
+    }
+    if (metaData->comment.content) {
+        free(metaData->comment.content);
+        metaData->title.content = NULL;
+    }
 }
 
 /* Function to print the MetaData */

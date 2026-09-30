@@ -1,3 +1,12 @@
+/**
+ * Name         : Barath NR
+ * Register no. : 26018_361
+ * Project Name : MP3 Tag Reader and Editor
+ * Start date   : 21/09/26
+ * End date     : 30/09/26
+*/
+
+
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
