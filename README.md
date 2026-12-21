@@ -2,7 +2,7 @@
 
 ![Language](https://img.shields.io/badge/Language-C-blue.svg)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
-![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20macOS%20%7C%20POSIX-lightgrey.svg)
+![Platform](https://img.shields.io/badge/Platform-Linux-lightgrey.svg)
 
 A command-line utility written in C by **Barath NR** for inspecting and modifying ID3v2 metadata frames in `.mp3` files. It supports viewing tag headers and frames, editing individual supported frames via safe temporary-file replacement, and converting between big-endian, little-endian, and SyncSafe integer encodings.
 
