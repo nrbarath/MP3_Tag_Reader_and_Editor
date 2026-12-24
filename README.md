@@ -31,8 +31,8 @@ A command-line utility written in C by **Barath NR** for inspecting and modifyin
 .
 ├── .gitignore      # Ignores build artifacts, /mp3tag, and sample.mp3
 ├── LICENSE         # MIT License (Copyright (c) 2026 Barath NR)
+├── Makefile        # Builds mp3tag from *.c objects; includes clean and objclean targets
 ├── README.md       # Project documentation
-├── makefile        # Builds mp3tag from *.c objects; includes clean and objclean targets
 ├── mp3.h           # Structs (ID3Header, Frame, MP3TagDetails), macros, and prototypes
 ├── main.c          # CLI entry point, argument validation, and help manual
 ├── view.c          # ID3v2 parser, endian/SyncSafe helpers, display, and cleanup
@@ -109,7 +109,6 @@ Comment      : Recorded live
 - **Text encoding:** `edit` writes encoding byte `0` (ISO-8859-1 / Latin-1) and assumes `content` is ASCII/Latin-1 without embedded NULs (except `/` expansion in `COMM`).
 - **Frame size updates:** `edit` currently writes new frame sizes as big-endian integers via `convertEndian` rather than SyncSafe integers, and does not add padding blocks when shrinking tags.
 - **Cleanup caveat:** `freeFrames` in `view.c` currently zeroes `metaData->title.content` on every branch instead of each corresponding frame pointer; review before reusing `MP3TagDetails` across multiple calls.
-- **Build file naming:** The repository uses a lowercase `makefile`, so `make` picks it up automatically.
 
 ## License
 
